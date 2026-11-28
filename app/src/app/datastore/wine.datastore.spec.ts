@@ -115,6 +115,17 @@ describe('WineDatastore', () => {
     expect(sut.detail(wine.id)?.wine.wishlist).toBe(false);
   });
 
+  it('drunkWineIds should list wines opened or tasted, not those only bought', async () => {
+    const opened = await sut.create(wineInput({ name: 'Ouvert' }), { quantity: 2, pricePaid: null });
+    const tasted = await sut.createWish(wineInput({ name: 'Goûté ailleurs' }));
+    const untouched = await sut.create(wineInput({ name: 'Intact' }), { quantity: 1, pricePaid: null });
+    await sut.open(opened.id);
+    await TestBed.inject(TastingDatastore).add(tastingInput(tasted.id));
+
+    expect(sut.drunkWineIds()).toEqual(new Set([opened.id, tasted.id]));
+    expect(sut.drunkWineIds().has(untouched.id)).toBe(false);
+  });
+
   it('remove should drop the wine and its movements from state', async () => {
     const wine = await sut.create(wineInput(), { quantity: 4, pricePaid: null });
 

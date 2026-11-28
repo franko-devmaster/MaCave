@@ -13,23 +13,30 @@ export interface CellarFilters {
   colors: readonly WineColor[];
   when: readonly Readiness[];
   taste: readonly TasteFilter[];
+  /** Seulement les vins déjà bus, y compris ceux qui ne sont plus en cave. */
+  drunk: boolean;
 }
 
-export const NO_FILTERS: CellarFilters = { colors: [], when: [], taste: [] };
+export const NO_FILTERS: CellarFilters = { colors: [], when: [], taste: [], drunk: false };
 
 export function hasFilters(filters: CellarFilters): boolean {
-  return filters.colors.length + filters.when.length + filters.taste.length > 0;
+  return filters.drunk || filters.colors.length + filters.when.length + filters.taste.length > 0;
 }
 
+type ChoiceGroup = 'colors' | 'when' | 'taste';
+
 /** Ajoute ou retire un choix dans un groupe. */
-export function toggleFilter<K extends keyof CellarFilters>(filters: CellarFilters, group: K, value: CellarFilters[K][number]): CellarFilters {
+export function toggleFilter<K extends ChoiceGroup>(filters: CellarFilters, group: K, value: CellarFilters[K][number]): CellarFilters {
   const current = filters[group] as readonly CellarFilters[K][number][];
   const next = current.includes(value) ? current.filter((v) => v !== value) : [...current, value];
   return { ...filters, [group]: next };
 }
 
-export function matchesFilters(entry: CellarEntry, filters: CellarFilters, star: boolean): boolean {
+export function matchesFilters(entry: CellarEntry, filters: CellarFilters, star: boolean, drunk = false): boolean {
   const { colors, when, taste } = filters;
+  if (filters.drunk && !drunk) {
+    return false;
+  }
   if (colors.length && !colors.includes(entry.wine.color)) {
     return false;
   }

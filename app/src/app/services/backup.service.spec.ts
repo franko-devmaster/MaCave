@@ -156,6 +156,15 @@ describe('BackupService', () => {
     ]);
   });
 
+  it('createBackup should leave the label thumbnail out of the file', async () => {
+    await db.photos.put({ id: 'p1', bytes: new Uint8Array([1]).buffer, mediaType: 'image/jpeg', width: 1, height: 1, createdAt: '', thumbnail: new Uint8Array([2]).buffer });
+
+    const backup = await sut.createBackup(NOW);
+
+    expect(backup.data.photos[0]).not.toHaveProperty('thumbnail');
+    expect(backup.data.photos[0]).toMatchObject({ id: 'p1', base64: 'AQ==' });
+  });
+
   it('round trip export then import should restore the same data', async () => {
     await db.wines.bulkPut([wine('a'), wine('b')]);
     const exported = JSON.stringify(await sut.createBackup(NOW));

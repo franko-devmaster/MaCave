@@ -27,13 +27,19 @@
   }
 }
 
+.row__thumb {
+  margin-left: 14px;
+}
+
+.row--empty .row__thumb {
+  opacity: 0.55;
+}
+
 .row__vintage {
-  width: 64px;
-  padding-left: 14px;
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: 18px;
   font-weight: 600;
-  line-height: 1;
+  white-space: nowrap;
 }
 
 .row__text {

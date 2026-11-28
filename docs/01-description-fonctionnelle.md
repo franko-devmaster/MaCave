@@ -255,7 +255,8 @@ Le plan de la v1 est entièrement livré.
 | 0.11.1 | Filtres sur deux lignes, indicateurs en haut de la fiche | Livrée |
 | 0.12.0 | Réévaluer ma cave, bouton Modifier visible | Livrée |
 | 0.12.1 | Correctif : export sur Android | Livrée |
-| 0.13.0 | Liste de souhaits, prix dans l'export, revue UX | Livrée, en recette |
+| 0.13.0 | Liste de souhaits, prix dans l'export, revue UX | Livrée |
+| 0.14.0 | Aperçu de l'étiquette dans la liste, filtre « Déjà bus » | Livrée, en recette |
 
 0.8.0 — Fiche info et photo Bouteille, à la demande de l'utilisateur :
 
@@ -323,6 +324,13 @@ Le plan de la v1 est entièrement livré.
   - Accords : « Voir la fiche pour l'ouvrir » devient un bouton dans la carte du choix principal.
   - Pluriels corrects partout (« 1 bouteille », « 6 bouteilles »…) au lieu de « bouteille(s) ».
   - « Je suis en magasin » devient « En magasin » pour tenir à trois modes.
+
+0.14.0 — Reconnaître ses vins dans la liste :
+
+- Aperçu de l'étiquette à la place du millésime : vignette 48 × 60 recadrée dans la photo Bouteille, sans appel à Claude. Photo de bouteille en portrait : milieu de la largeur, un peu sous le centre (le haut est le col) ; photo carrée ou en paysage, prise de près : le centre. Sans photo, une bouteille à la couleur du vin.
+- La vignette est calculée à la première demande et enregistrée avec la photo ; elle n'est pas exportée (elle se recalcule).
+- Le millésime suit désormais le nom du vin (« Cornalin 2019 »).
+- Filtre « Déjà bus », en tête de la seconde ligne : vins dont au moins une bouteille a été ouverte ou qui ont une dégustation (vins goûtés ailleurs compris). Les vins épuisés rejoignent alors la liste ; le filtre se combine aux autres.
 
 Choix faits pendant l'itération 1, à confirmer en recette :
 

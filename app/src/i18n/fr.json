@@ -39,7 +39,8 @@
       "soon": "À boire vite",
       "ready": "Prêt à boire",
       "star": "Mes goûts",
-      "grand-cru": "Grands crus"
+      "grand-cru": "Grands crus",
+      "drunk": "Déjà bus"
     },
     "groupBottles": "· {{count}} btl",
     "noResult": "Aucun vin ne correspond.",

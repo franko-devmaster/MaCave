@@ -4,18 +4,24 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { isGrandCru } from '../../utils/badges';
 import { CellarEntry } from '../../utils/cellar';
 import { BadgeIconComponent } from '../badge-icon/badge-icon';
+import { LabelThumbComponent } from '../label-thumb/label-thumb';
 
 @Component({
   selector: 'app-wine-row',
-  imports: [RouterLink, TranslatePipe, BadgeIconComponent],
+  imports: [RouterLink, TranslatePipe, BadgeIconComponent, LabelThumbComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './wine-row.scss',
   template: `
     @let wine = entry().wine;
     <a class="row" [class.row--empty]="entry().bottles === 0 && !wish()" [routerLink]="['/cave', wine.id]" [style.--bar]="'var(--wine-' + wine.color + ')'">
-      <span class="row__vintage">{{ wine.vintage ?? '—' }}</span>
+      <app-label-thumb class="row__thumb" [photoId]="wine.labelPhotoId" [color]="wine.color" />
       <span class="row__text">
-        <span class="row__name">{{ wine.name }}</span>
+        <span class="row__name">
+          {{ wine.name }}
+          @if (wine.vintage) {
+            <span class="row__vintage">{{ wine.vintage }}</span>
+          }
+        </span>
         @if (rebuy() && entry().bottles === 0) {
           <span class="row__meta row__meta--accent">{{ origin() }}{{ origin() ? ' · ' : '' }}{{ 'cave.rebuy' | translate }}</span>
         } @else if (origin()) {

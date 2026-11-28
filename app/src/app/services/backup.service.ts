@@ -111,9 +111,12 @@ export interface ExportedPhoto extends Omit<Photo, 'bytes'> {
   base64: string;
 }
 
+/** La vignette n'est pas exportée : elle se recalcule à partir de la photo. */
 function encodePhoto(photo: Photo): ExportedPhoto {
-  const { bytes, ...rest } = photo;
-  return { ...rest, base64: arrayBufferToBase64(bytes) };
+  const rest: Partial<Photo> = { ...photo };
+  delete rest.bytes;
+  delete rest.thumbnail;
+  return { ...(rest as Omit<Photo, 'bytes'>), base64: arrayBufferToBase64(photo.bytes) };
 }
 
 function decodePhotos(rows: unknown[]): Photo[] {

@@ -32,6 +32,16 @@ export class WineDatastore {
   readonly summary = computed(() => summarize(this.entries()));
   /** Vins qui vous conviennent le mieux : bien notés, ou jugés très proches de vos goûts par Claude. */
   readonly starWineIds = computed(() => starWineIds(this.winesSignal(), this.tastings.tastings()));
+  /** Vins déjà bus : au moins une bouteille ouverte ou une dégustation notée (vin goûté ailleurs compris). */
+  readonly drunkWineIds = computed(
+    () =>
+      new Set([
+        ...this.movementsSignal()
+          .filter((m) => m.reason === 'ouverture')
+          .map((m) => m.wineId),
+        ...this.tastings.tastings().map((t) => t.wineId),
+      ]),
+  );
 
   async load(): Promise<void> {
     const [wines, movements] = await Promise.all([this.repository.listWines(), this.repository.listMovements()]);
