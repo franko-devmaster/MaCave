@@ -9,4 +9,8 @@ export class PhotoRepository {
   get(id: string): Promise<Photo | undefined> {
     return this.db.photos.get(id);
   }
+
+  async saveThumbnail(id: string, thumbnail: ArrayBuffer): Promise<void> {
+    await this.db.photos.update(id, { thumbnail });
+  }
 }

@@ -65,9 +65,11 @@ export interface Photo {
   width: number;
   height: number;
   createdAt: string;
+  /** Vignette JPEG de l'étiquette pour la liste, calculée à la première demande ; jamais exportée. */
+  thumbnail?: ArrayBuffer;
 }
 
-export type PhotoInput = Omit<Photo, 'id' | 'createdAt'>;
+export type PhotoInput = Omit<Photo, 'id' | 'createdAt' | 'thumbnail'>;
 
 /** `correction` : écart saisi en modifiant la fiche (inventaire recompté). */
 export type StockReason = 'achat' | 'ouverture' | 'casse' | 'cadeau' | 'correction';

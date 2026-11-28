@@ -74,6 +74,11 @@
         }
       </div>
       <div class="filters__row">
+        <button type="button" class="chip" [class.chip--on]="filters().drunk" [attr.aria-pressed]="filters().drunk" (click)="toggleDrunk()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l-1 7a4 4 0 0 1-8 0z" /><path d="M12 14v6M8 20h8" /></svg>
+          {{ 'cave.filters.drunk' | translate }}
+        </button>
+        <span class="filters__divider" aria-hidden="true"></span>
         <div class="filters__group" role="group" [attr.aria-label]="'cave.filterGroups.when' | translate">
           @for (value of whenChoices; track value) {
             <button type="button" class="chip" [class.chip--on]="filters().when.includes(value)" [attr.aria-pressed]="filters().when.includes(value)" (click)="toggleWhen(value)">
@@ -103,7 +108,7 @@
             <span class="label">{{ 'cave.groupBottles' | translate: { count: group.bottles } }}</span>
           </h2>
           @for (entry of group.entries; track entry.wine.id) {
-            <app-wine-row [entry]="entry" [star]="starIds().has(entry.wine.id)" />
+            <app-wine-row [entry]="entry" [star]="starIds().has(entry.wine.id)" [rebuy]="rebuyIds().has(entry.wine.id)" [wish]="!!entry.wine.wishlist" />
           }
         </section>
       }

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BadgeIconComponent } from '../../components/badge-icon/badge-icon';
@@ -10,7 +10,8 @@ import { TastingDatastore } from '../../datastore/tasting.datastore';
 import { WineDatastore } from '../../datastore/wine.datastore';
 import { WINE_COLORS, WineColor } from '../../models/wine';
 import { daysWithoutExport, groupByColor, isExportDue, matchesSearch, Readiness } from '../../utils/cellar';
-import { CellarFilters, hasFilters, matchesFilters, NO_FILTERS, TasteFilter, toggleFilter } from '../../utils/cellar-filters';
+import { hasFilters, matchesFilters, NO_FILTERS, TasteFilter, toggleFilter } from '../../utils/cellar-filters';
+import { CellarViewState } from '../../services/cellar-view-state.service';
 import { pluralKey } from '../../utils/format';
 
 @Component({
@@ -24,17 +25,19 @@ export class CavePage {
   private readonly store = inject(WineDatastore);
   private readonly router = inject(Router);
   protected readonly starIds = this.store.starWineIds;
+  private readonly drunkIds = this.store.drunkWineIds;
   private readonly settings = inject(SettingsDatastore);
   protected readonly rebuyIds = inject(TastingDatastore).rebuyWineIds;
   protected readonly whenChoices: readonly Readiness[] = ['soon', 'ready'];
   protected readonly tasteChoices: readonly TasteFilter[] = ['star', 'grand-cru'];
 
   protected readonly colors = WINE_COLORS;
-  protected readonly query = signal('');
+  private readonly viewState = inject(CellarViewState);
+  protected readonly query = this.viewState.query;
   protected readonly noFilters = NO_FILTERS;
-  protected readonly filters = signal<CellarFilters>(NO_FILTERS);
+  protected readonly filters = this.viewState.filters;
   protected readonly filtered = computed(() => hasFilters(this.filters()));
-  protected readonly showEmptied = signal(false);
+  protected readonly showEmptied = this.viewState.showEmptied;
   /** Vue choisie, gardée dans l'adresse (`?vue=souhaits`) pour la retrouver au retour d'une fiche. */
   readonly vue = input<string>();
   protected readonly view = computed<'cave' | 'souhaits'>(() => (this.vue() === 'souhaits' ? 'souhaits' : 'cave'));
@@ -54,12 +57,15 @@ export class CavePage {
   });
 
   private readonly visible = computed(() =>
-    this.store.entries().filter((e) => matchesSearch(e.wine, this.query()) && matchesFilters(e, this.filters(), this.starIds().has(e.wine.id))),
+    this.store.entries().filter((e) => matchesSearch(e.wine, this.query()) && matchesFilters(e, this.filters(), this.starIds().has(e.wine.id), this.drunkIds().has(e.wine.id))),
   );
-  protected readonly groups = computed(() => groupByColor(this.visible().filter((e) => e.bottles > 0)));
+  /** Avec « Déjà bus », les vins épuisés et goûtés ailleurs rejoignent la liste : c'est leur historique qu'on cherche. */
+  protected readonly groups = computed(() =>
+    groupByColor(this.filters().drunk ? this.visible() : this.visible().filter((e) => e.bottles > 0)),
+  );
   protected readonly emptied = computed(() =>
     this.visible()
-      .filter((e) => e.bottles === 0 && !e.wine.wishlist)
+      .filter((e) => e.bottles === 0 && !e.wine.wishlist && !this.filters().drunk)
       .sort((a, b) => a.wine.name.localeCompare(b.wine.name, 'fr')),
   );
   private readonly allWishes = computed(() => this.store.entries().filter((e) => e.wine.wishlist));
@@ -87,6 +93,10 @@ export class CavePage {
 
   protected toggleWhen(value: Readiness): void {
     this.filters.update((f) => toggleFilter(f, 'when', value));
+  }
+
+  protected toggleDrunk(): void {
+    this.filters.update((f) => ({ ...f, drunk: !f.drunk }));
   }
 
   protected toggleTaste(value: TasteFilter): void {

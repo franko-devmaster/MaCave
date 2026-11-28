@@ -2,10 +2,12 @@ import { DOCUMENT } from '@angular/common';
 import { afterNextRender, DestroyRef, EnvironmentInjector, inject, Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
+import { isReturnToParent } from '../utils/scroll-restore';
 
 /**
  * Défilement de l'application. Le conteneur qui défile est `main`, pas la fenêtre : le routeur ne
- * gère donc pas la position. À l'aller, un écran s'ouvre en haut ; au retour, la position est rendue.
+ * gère donc pas la position. À l'aller, un écran s'ouvre en haut ; au retour (bouton du navigateur,
+ * ou lien d'un écran enfant vers son parent, comme « Cave » sur une fiche), la position est rendue.
  */
 @Injectable({ providedIn: 'root' })
 export class ScrollService {
@@ -25,7 +27,7 @@ export class ScrollService {
     this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
       if (event instanceof NavigationStart) {
         this.positions.set(this.router.url, this.container()?.scrollTop ?? 0);
-        this.restoring = event.navigationTrigger === 'popstate';
+        this.restoring = event.navigationTrigger === 'popstate' || isReturnToParent(this.router.url, event.url);
       } else if (event instanceof NavigationEnd) {
         const top = this.restoring ? (this.positions.get(event.urlAfterRedirects) ?? 0) : 0;
         this.afterRender(() => this.scrollTo(top));

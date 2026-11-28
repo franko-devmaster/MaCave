@@ -22,7 +22,7 @@ describe('cellar filters', () => {
   });
 
   it('matchesFilters should combine groups', () => {
-    const filters = { colors: ['rouge'] as const, when: ['ready'] as const, taste: ['grand-cru'] as const };
+    const filters = { ...NO_FILTERS, colors: ['rouge'] as const, when: ['ready'] as const, taste: ['grand-cru'] as const };
 
     expect(matchesFilters(entry({ readiness: 'ready' }, { advice: GRAND_CRU }), filters, false)).toBe(true);
     expect(matchesFilters(entry({ readiness: 'soon' }, { advice: GRAND_CRU }), filters, false)).toBe(false);
@@ -39,6 +39,15 @@ describe('cellar filters', () => {
 
   it('matchesFilters on when should exclude wines without a drinking state', () => {
     expect(matchesFilters(entry(), { ...NO_FILTERS, when: ['soon', 'ready'] }, false)).toBe(false);
+  });
+
+  it('matchesFilters on drunk should keep only wines already drunk, combined with the other groups', () => {
+    const filters = { ...NO_FILTERS, drunk: true, colors: ['rouge'] as const };
+
+    expect(matchesFilters(entry({ bottles: 0 }), filters, false, true)).toBe(true);
+    expect(matchesFilters(entry(), filters, false, false)).toBe(false);
+    expect(matchesFilters(entry({}, { color: 'blanc' }), filters, false, true)).toBe(false);
+    expect(hasFilters({ ...NO_FILTERS, drunk: true })).toBe(true);
   });
 
   it('toggleFilter should add then remove a choice, and hasFilters should follow', () => {
