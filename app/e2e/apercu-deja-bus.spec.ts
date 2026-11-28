@@ -22,7 +22,7 @@ test.describe('Liste de la cave : aperçu d’étiquette et vins déjà bus', ()
     await page.getByRole('link', { name: 'Cave' }).tap();
     await expect(page.getByRole('link', { name: /Dézaley/ })).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Déjà bus' }).tap();
+    await page.getByRole('button', { name: 'Dégustés' }).tap();
 
     await expect(page.getByRole('link', { name: /Cornalin/ })).toBeVisible();
     await expect(page.getByRole('link', { name: /Dézaley/ })).toBeVisible();
@@ -30,7 +30,7 @@ test.describe('Liste de la cave : aperçu d’étiquette et vins déjà bus', ()
     await expect(page.getByRole('link', { name: /Humagne/ })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /Voir les vins épuisés/ })).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Déjà bus' }).tap();
+    await page.getByRole('button', { name: 'Dégustés' }).tap();
     await expect(page.getByRole('link', { name: /Humagne/ })).toBeVisible();
   });
 
@@ -47,5 +47,27 @@ test.describe('Liste de la cave : aperçu d’étiquette et vins déjà bus', ()
     const row = page.getByRole('link', { name: /Cornalin 2019/ });
     await expect(row).toBeVisible();
     await expect(row.locator('app-label-thumb img')).toHaveAttribute('src', /^blob:/);
+  });
+
+  test('les filtres, la recherche et la position sont gardés en revenant d’une fiche', async ({ page }) => {
+    const wines = Array.from({ length: 12 }, (_, i) => sampleWine(`v${i}`, `Rouge ${String(i).padStart(2, '0')}`, ['Gamay']));
+    const moves = wines.flatMap((w, i) => [move(`a${i}`, w['id'] as string, 2, 'achat'), move(`o${i}`, w['id'] as string, -1, 'ouverture')]);
+    await importBackup(page, { wines: [...wines, sampleWine('b1', 'Blanc intact', ['Chasselas'])], stockMovements: moves, tastings: [] });
+    await page.getByRole('link', { name: 'Cave' }).tap();
+
+    await page.getByRole('button', { name: 'Rouges' }).tap();
+    await page.getByRole('button', { name: 'Dégustés' }).tap();
+    await page.getByLabel('Rechercher un vin').fill('rouge');
+    await page.locator('main.content').evaluate((el) => (el.scrollTop = 400));
+    await page.getByRole('link', { name: /Rouge 09/ }).tap();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Rouge 09');
+
+    await page.getByRole('link', { name: 'Cave' }).tap();
+
+    await expect(page.getByRole('button', { name: 'Rouges' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'Dégustés' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByLabel('Rechercher un vin')).toHaveValue('rouge');
+    await expect(page.getByRole('link', { name: /Blanc intact/ })).toHaveCount(0);
+    await expect.poll(() => page.locator('main.content').evaluate((el) => el.scrollTop)).toBeGreaterThan(300);
   });
 });

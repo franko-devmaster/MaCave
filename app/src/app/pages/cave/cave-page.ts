@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BadgeIconComponent } from '../../components/badge-icon/badge-icon';
@@ -10,7 +10,8 @@ import { TastingDatastore } from '../../datastore/tasting.datastore';
 import { WineDatastore } from '../../datastore/wine.datastore';
 import { WINE_COLORS, WineColor } from '../../models/wine';
 import { daysWithoutExport, groupByColor, isExportDue, matchesSearch, Readiness } from '../../utils/cellar';
-import { CellarFilters, hasFilters, matchesFilters, NO_FILTERS, TasteFilter, toggleFilter } from '../../utils/cellar-filters';
+import { hasFilters, matchesFilters, NO_FILTERS, TasteFilter, toggleFilter } from '../../utils/cellar-filters';
+import { CellarViewState } from '../../services/cellar-view-state.service';
 import { pluralKey } from '../../utils/format';
 
 @Component({
@@ -31,11 +32,12 @@ export class CavePage {
   protected readonly tasteChoices: readonly TasteFilter[] = ['star', 'grand-cru'];
 
   protected readonly colors = WINE_COLORS;
-  protected readonly query = signal('');
+  private readonly viewState = inject(CellarViewState);
+  protected readonly query = this.viewState.query;
   protected readonly noFilters = NO_FILTERS;
-  protected readonly filters = signal<CellarFilters>(NO_FILTERS);
+  protected readonly filters = this.viewState.filters;
   protected readonly filtered = computed(() => hasFilters(this.filters()));
-  protected readonly showEmptied = signal(false);
+  protected readonly showEmptied = this.viewState.showEmptied;
   /** Vue choisie, gardée dans l'adresse (`?vue=souhaits`) pour la retrouver au retour d'une fiche. */
   readonly vue = input<string>();
   protected readonly view = computed<'cave' | 'souhaits'>(() => (this.vue() === 'souhaits' ? 'souhaits' : 'cave'));

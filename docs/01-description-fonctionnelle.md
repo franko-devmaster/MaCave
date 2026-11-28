@@ -330,7 +330,8 @@ Le plan de la v1 est entièrement livré.
 - Aperçu de l'étiquette à la place du millésime : vignette 48 × 60 recadrée dans la photo Bouteille, sans appel à Claude. Photo de bouteille en portrait : milieu de la largeur, un peu sous le centre (le haut est le col) ; photo carrée ou en paysage, prise de près : le centre. Sans photo, une bouteille à la couleur du vin.
 - La vignette est calculée à la première demande et enregistrée avec la photo ; elle n'est pas exportée (elle se recalcule).
 - Le millésime suit désormais le nom du vin (« Cornalin 2019 »).
-- Filtre « Déjà bus », en tête de la seconde ligne : vins dont au moins une bouteille a été ouverte ou qui ont une dégustation (vins goûtés ailleurs compris). Les vins épuisés rejoignent alors la liste ; le filtre se combine aux autres.
+- Filtre « Dégustés », en tête de la seconde ligne : vins dont au moins une bouteille a été ouverte ou qui ont une dégustation (vins goûtés ailleurs compris). Les vins épuisés rejoignent alors la liste ; le filtre se combine aux autres.
+- Retour d'une fiche à la liste : filtres, recherche et vins épuisés dépliés sont gardés le temps de la session, et la liste revient à la position où on l'avait laissée (aussi avec le lien « Cave » de la fiche, pas seulement avec le bouton retour).
 
 Choix faits pendant l'itération 1, à confirmer en recette :
 
